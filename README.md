@@ -5,7 +5,7 @@ Aplikasi mobile berbasis **Flutter** untuk manajemen catatan dan produktivitas h
 ## Fitur Utama
 - **Autentikasi (Auth):** Login dan manajemen sesi pengguna.
 - **CRUD & Integrasi API:** Tambah, baca, ubah, dan hapus data yang terhubung dengan REST API.
-- **Pagination:** Pemuatan data secara bertahap agar performa aplikasi tetap ringan.
+- **Pagination:** Pemuatan data secara bertahap agar performa aplikasi tetap ringan dan nyaman.
 - **Notifikasi Lokal:** Pemberitahuan langsung di perangkat pengguna.
 
 ## Fitur Tambahan
