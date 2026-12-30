@@ -1,17 +1,66 @@
-# jiwoo_app
+# Jiwoo App
 
-A new Flutter project.
+Aplikasi mobile berbasis **Flutter** untuk manajemen catatan dan produktivitas harian yang dilengkapi autentikasi, integrasi API, operasi CRUD, serta berbagai fitur pendukung fokus.
 
-## Getting Started
+## Fitur Utama
+- **Autentikasi (Auth):** Login dan manajemen sesi pengguna.
+- **CRUD & Integrasi API:** Tambah, baca, ubah, dan hapus data yang terhubung dengan REST API.
+- **Pagination:** Pemuatan data secara bertahap agar performa aplikasi tetap ringan.
+- **Notifikasi Lokal:** Pemberitahuan langsung di perangkat pengguna.
 
-This project is a starting point for a Flutter application.
+## Fitur Tambahan
+- **Pomodoro Timer:** Pengatur waktu fokus untuk membantu sesi kerja atau belajar.
+- **Scheduled Reminders:** Pengingat terjadwal untuk agenda dan tugas penting.
+- **Analytics Dashboard:** Ringkasan statistik aktivitas pengguna.
+- **Search & Pin:** Pencarian cepat dan penyematan catatan prioritas.
+- **Markdown Export:** Ekspor catatan ke dalam format Markdown.
 
-A few resources to get you started if this is your first Flutter project:
+## Teknologi & Dependensi
+- **Framework:** Flutter (Dart)
+- **State Management:** `provider`
+- **Networking:** `http`
+- **Local Storage:** `shared_preferences`
+- **Notifikasi:** `flutter_local_notifications`
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Cara Menjalankan Proyek
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+### Prasyarat
+- Flutter SDK sudah terpasang
+- Android Studio atau VS Code dengan plugin Flutter & Dart
+- Emulator Android atau perangkat fisik (USB Debugging aktif)
+
+### Langkah Instalasi
+1. Clone repositori ini:
+   ```bash
+   git clone [https://github.com/shahansyah/jiwoo_app.git](https://github.com/shahansyah/jiwoo_app.git)
+   ```
+2. Masuk ke folder proyek:
+   ```bash
+   cd jiwoo_app
+   ```
+3. Unduh semua dependensi:
+   ```bash
+   flutter pub get
+   ```
+4. Jalankan aplikasi:
+   ```bash
+   flutter run
+   ```
+   *(Atau buka folder proyek di Android Studio lalu klik **Pub get** dan tekan tombol **Run**.)*
+
+## Struktur Proyek
+```text
+jiwoo_app/
+├── android/         # Konfigurasi native Android
+├── ios/             # Konfigurasi native iOS
+├── lib/             # Source code utama aplikasi Flutter
+├── test/            # Unit & widget test
+└── pubspec.yaml     # Konfigurasi proyek dan daftar dependensi
+```
+
+## Tim Pengembang
+| Nama | NIM | GitHub | Peran |
+| :--- | :--- | :--- | :--- |
+| *(Isi Nama)* | *(Isi NIM)* | [@shahansyah](https://github.com/shahansyah) | *(Isi Peran)* |
+| *(Isi Nama)* | *(Isi NIM)* | [@def-dhana](https://github.com/def-dhana) | *(Isi Peran)* |
+| *(Isi Nama)* | *(Isi NIM)* | [@HaikalRafi](https://github.com/HaikalRafi) | *(Isi Peran)* |
