@@ -8,6 +8,8 @@ import 'services/notification_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Inisialisasi layanan notifikasi lokal dan data awal sebelum app dirender
   await NotificationService.init();
 
   final provider = AppProvider();
@@ -21,6 +23,8 @@ void main() async {
   );
 }
 
+/// Root widget aplikasi Jiwoo.
+/// Mengatur tema Material 3 dan mengarahkan user ke Home atau Login sesuai status sesi.
 class JiwooApp extends StatelessWidget {
   const JiwooApp({super.key});
 
@@ -47,6 +51,7 @@ class JiwooApp extends StatelessWidget {
   }
 }
 
+/// Halaman masuk untuk menyimpan profil singkat pengguna (nama & email) ke sesi lokal.
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
@@ -68,6 +73,7 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
+  // Validasi dan simpan sesi login lewat AppProvider
   Future<void> _handleLogin() async {
     setState(() {
       _errorMessage = null;
@@ -78,6 +84,7 @@ class _LoginPageState extends State<LoginPage> {
         .read<AppProvider>()
         .login(_nameController.text, _emailController.text);
 
+    // Pastikan widget masih aktif sebelum update state setelah proses async
     if (!mounted) return;
     setState(() {
       _submitting = false;
@@ -158,6 +165,8 @@ class _LoginPageState extends State<LoginPage> {
   }
 }
 
+/// Halaman utama yang menampilkan ringkasan progres, kutipan harian, pencarian,
+/// filter kategori, serta daftar aktivitas dengan pagination.
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -179,6 +188,7 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
+    // Muat halaman berikutnya otomatis saat scroll mendekati bagian bawah daftar
     _scrollController.addListener(() {
       if (_scrollController.position.pixels >=
           _scrollController.position.maxScrollExtent - 120) {
@@ -194,6 +204,7 @@ class _HomePageState extends State<HomePage> {
     super.dispose();
   }
 
+  // Format tanggal dan jam ke bentuk dd/MM/yyyy HH:mm
   String _formatDateTime(DateTime dt) {
     final d = dt.day.toString().padLeft(2, '0');
     final m = dt.month.toString().padLeft(2, '0');
@@ -202,6 +213,7 @@ class _HomePageState extends State<HomePage> {
     return '$d/$m/${dt.year} $h:$min';
   }
 
+  // Salin ringkasan progres harian berformat Markdown ke clipboard
   Future<void> _exportReport(BuildContext context, AppProvider provider) async {
     final report = provider.generateMarkdownReport();
     await Clipboard.setData(ClipboardData(text: report));
@@ -247,18 +259,20 @@ class _HomePageState extends State<HomePage> {
       ),
       body: LayoutBuilder(
         builder: (context, constraints) {
+          // Sesuaikan padding horizontal untuk layar tablet/desktop vs ponsel
           final horizontalPadding = constraints.maxWidth > 600 ? 32.0 : 16.0;
           return ListView.builder(
             controller: _scrollController,
             padding: EdgeInsets.symmetric(
                 horizontal: horizontalPadding, vertical: 16),
+            // +2 untuk header (dashboard + filter) di index 0 dan footer pagination di index akhir
             itemCount: items.length + 2,
             itemBuilder: (context, index) {
               if (index == 0) {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Dashboard Statistik & Streak
+                    // Kartu ringkasan progres, total menit fokus, dan streak harian
                     Card(
                       color: Theme.of(context).colorScheme.primaryContainer,
                       margin: const EdgeInsets.only(bottom: 12),
@@ -299,7 +313,7 @@ class _HomePageState extends State<HomePage> {
                       ),
                     ),
 
-                    // Kutipan API
+                    // Kartu kutipan motivasi dari Public API
                     Card(
                       margin: const EdgeInsets.only(bottom: 12),
                       child: Padding(
@@ -320,7 +334,7 @@ class _HomePageState extends State<HomePage> {
                       ),
                     ),
 
-                    // Pencarian Real-time
+                    // Input pencarian aktivitas secara real-time
                     TextField(
                       controller: _searchController,
                       onChanged: provider.setSearchQuery,
@@ -342,7 +356,7 @@ class _HomePageState extends State<HomePage> {
                     ),
                     const SizedBox(height: 10),
 
-                    // Filter Kategori
+                    // Chip filter berdasarkan kategori aktivitas
                     SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: Row(
@@ -365,6 +379,7 @@ class _HomePageState extends State<HomePage> {
                 );
               }
 
+              // Footer daftar: tombol load more jika masih ada data, atau info jumlah tampil
               if (index == items.length + 1) {
                 return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 16),
@@ -473,6 +488,8 @@ class _HomePageState extends State<HomePage> {
   }
 }
 
+/// Form untuk membuat aktivitas baru atau mengedit aktivitas yang sudah ada
+/// jika parameter [existingItem] dikirim.
 class AddActivityPage extends StatefulWidget {
   final ActivityItem? existingItem;
 
@@ -512,6 +529,7 @@ class _AddActivityPageState extends State<AddActivityPage> {
     super.dispose();
   }
 
+  // Pilih tanggal lalu lanjut pilih jam untuk jadwal pengingat deadline
   Future<void> _pickDeadline() async {
     final now = DateTime.now();
     final date = await showDatePicker(
@@ -541,6 +559,7 @@ class _AddActivityPageState extends State<AddActivityPage> {
     });
   }
 
+  // Simpan data baru atau perbarui item lama sesuai mode halaman
   Future<void> _saveForm() async {
     final provider = context.read<AppProvider>();
     final String? err;
@@ -658,6 +677,8 @@ class _AddActivityPageState extends State<AddActivityPage> {
   }
 }
 
+/// Halaman detail aktivitas yang dilengkapi Pomodoro Timer (25 menit)
+/// untuk mencatat durasi fokus langsung ke item terkait.
 class ActivityDetailPage extends StatefulWidget {
   final String activityId;
 
@@ -668,17 +689,19 @@ class ActivityDetailPage extends StatefulWidget {
 }
 
 class _ActivityDetailPageState extends State<ActivityDetailPage> {
-  static const int _defaultSeconds = 25 * 60;
+  static const int _defaultSeconds = 25 * 60; // Durasi standar 1 sesi Pomodoro
   int _remainingSeconds = _defaultSeconds;
   Timer? _timer;
   bool _isRunning = false;
 
   @override
   void dispose() {
+    // Hentikan timer saat keluar halaman agar tidak terjadi memory leak
     _timer?.cancel();
     super.dispose();
   }
 
+  // Jalankan atau jeda hitungan mundur; catat 25 menit otomatis saat selesai
   void _toggleTimer(ActivityItem item) {
     if (_isRunning) {
       _timer?.cancel();
@@ -711,6 +734,7 @@ class _ActivityDetailPageState extends State<ActivityDetailPage> {
     });
   }
 
+  // Konversi total detik ke format MM:SS
   String _formatClock(int totalSec) {
     final m = (totalSec ~/ 60).toString().padLeft(2, '0');
     final s = (totalSec % 60).toString().padLeft(2, '0');
@@ -774,7 +798,7 @@ class _ActivityDetailPageState extends State<ActivityDetailPage> {
             Text(item.notes),
             const SizedBox(height: 24),
 
-            // Smart Focus Timer (Pomodoro)
+            // Panel Smart Focus Timer (Pomodoro 25 menit)
             Card(
               color: Theme.of(context).colorScheme.secondaryContainer,
               child: Padding(
@@ -827,6 +851,8 @@ class _ActivityDetailPageState extends State<ActivityDetailPage> {
   }
 }
 
+/// Halaman profil pengguna yang menampilkan identitas sesi,
+/// ringkasan jumlah aktivitas per kategori, dan tombol logout.
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
 
